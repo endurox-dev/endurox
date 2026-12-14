@@ -668,6 +668,13 @@ Bug #798, Bug #738, Support #448, Bug #125, Bug #202, Bug #799, Bug #801, Suppor
 
 - Version 8.0.16 logged on 13/01/2026 (stable) Feature #919
 
+# Project tests
+
+Starting from version *8.0.12*, tests found in folder "atmitest" and "ubftest"
+are not released/synced with the current maintanace version in open-source.
+Current test suite is maintened internally by Mavimax and are used for 
+supporting QA processes of the commercial support.
+
 # Build configurations
 
 ## Configure make with: 
