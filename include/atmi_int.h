@@ -919,7 +919,7 @@ extern NDRX_API int tpcallex (char *svc, char *idata, long ilen,
                 int user1, long user2, int user3, long user4);
 
 extern NDRX_API int tpacallex (char *svc, char *data, 
-        long len, long flags, char *extradata, int dest_node, int is_evpost,
+        long len, long flags, char *extradata, int dest_node, int ex_flags,
         int user1, long user2, int user3, long user4);
 /* event API implementation */
 extern NDRX_API long ndrx_tpunsubscribe(long subscription, long flags);

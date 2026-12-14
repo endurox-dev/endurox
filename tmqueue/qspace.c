@@ -791,6 +791,7 @@ expublic int tmq_qconf_addupd(char *qconfstr, char *name)
     int qupdate = EXFALSE;
     char buf[MAX_TOKEN_SIZE];
     int ret = EXSUCCEED;
+    char *saveptr;
     
     NDRX_LOG(log_info, "Add new Q: [%s]", qconfstr);
     
@@ -798,7 +799,7 @@ expublic int tmq_qconf_addupd(char *qconfstr, char *name)
     
     if (NULL==name)
     {
-        p = strtok (qconfstr,",");
+        p = strtok_r (qconfstr,",", &saveptr);
     }
     else
     {
@@ -843,11 +844,11 @@ expublic int tmq_qconf_addupd(char *qconfstr, char *name)
     
     if (NULL==name)
     {
-        p = strtok (NULL, ","); /* continue... */
+        p = strtok_r (NULL, ",", &saveptr); /* continue... */
     }
     else
     {
-        p = strtok (qconfstr, ","); /* continue... */
+        p = strtok_r (qconfstr, ",", &saveptr); /* continue... */
     }
     
     while (p != NULL)
@@ -882,13 +883,14 @@ expublic int tmq_qconf_addupd(char *qconfstr, char *name)
          */
         if (EXSUCCEED!=load_param(qconf, buf, p2))
         {
-            NDRX_LOG(log_error, "Failed to load token [%s]/[%s]", buf, p2);
+            NDRX_LOG(log_error, "Error defining queue (%s) failed to load token [%s]/[%s]",
+                    qconf->qname, buf, p2);
             userlog("Error defining queue (%s) failed to load token [%s]/[%s]", 
-                    buf, p2);
+                    qconf->qname, buf, p2);
             EXFAIL_OUT(ret);
         }
         
-        p = strtok (NULL, ",");
+        p = strtok_r (NULL, ",", &saveptr);
     }
     
     /* Validate the config... */

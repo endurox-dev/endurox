@@ -568,6 +568,10 @@ Feature #715
 
 - Version 7.5.40 logged on 11/03/2024 (stable) Bug #827
 
+- Version 7.5.42 logged on 06/02/2025 (stable) Bug #888
+
+- Version 7.5.44 logged on 08/08/2025 (stable) Bug #901
+
 # Build configurations
 
 ## Configure make with: 
