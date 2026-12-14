@@ -60,16 +60,12 @@ This section gives some oversight how to use persistent queues. There are two ty
 of usages possible. One is that process submits the message to the queue and another
 process manually dequeues the message, that is depicted here:
 
-[dia, tpenqueue_tpdequeue.dia, tpenqueue_tpdequeue.png, x300]
--------------------------------
--------------------------------
+image:tpenqueue_tpdequeue.png[]
 
 And another use is that process does 'tpenqueue()' to automatic queue, and message is automatically
 forwarded to destination service. The schematics looks like this:
 
-[dia, tpenqueue_auto.dia, tpenqueue_auto.png, x300]
--------------------------------
--------------------------------
+image:tpenqueue_auto.png[]
 
 For 'tpenqueue()' and 'tpdequeue()' passed in buffers must be allocated with 'tpalloc()'.
 For UBF, STRING and JSON buffers, the actual buffer length on enqueue doesn't matter, it is

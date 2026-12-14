@@ -361,6 +361,9 @@ extern "C" {
 #define NDRX_DDR_GRP_MAX             15          /**< group code size        */
 #define NDRX_DDR_TRANTIMEDFLT        30          /**< Default transaction timeout */
 
+#define TPEXT_RMPING_PREVRECON      0x00000001   /**< report previous nonping reconnect */
+#define TPEXT_RMPING_MODE2          0x00000002   /**< xa_recover() based ping           */
+
 /*---------------------------Enums--------------------------------------*/
 /*---------------------------Typedefs-----------------------------------*/
 
@@ -590,6 +593,7 @@ extern NDRX_API int tpext_addperiodcb(int secs, int (*p_periodcb)(void));
 extern NDRX_API int tpext_delperiodcb(void);
 extern NDRX_API int tpext_addb4pollcb(int (*p_b4pollcb)(void));
 extern NDRX_API int tpext_delb4pollcb(void);
+extern NDRX_API int tpext_rmping(long flags);
 extern NDRX_API int tpterm (void);
 extern NDRX_API int tpappthrterm(void);
 extern NDRX_API int tpgetsrvid (void);

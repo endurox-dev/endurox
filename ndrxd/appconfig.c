@@ -1959,7 +1959,12 @@ out:
  * @param userData
  * @param error
  */
+/* appconfig.h or wherever it's declared */
+#if LIBXML_VERSION >= 21200
+void ndrx_xmlStructuredErrorFunc(void *userData, const xmlError *error)
+#else
 void ndrx_xmlStructuredErrorFunc(void *userData, xmlErrorPtr error)
+#endif
 {
     char tmp[512];
     int len;

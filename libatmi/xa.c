@@ -145,7 +145,7 @@
                             }\
                             else\
                             { /* this is different error, so not attempting... */\
-                                NDRX_LOG(log_warn, "RECON: <<< Attempt %d. %s() failed %d, no continue", \
+                                NDRX_LOG(log_warn, "RECON: <<< Attempt %d. %s() returns %d, no continue", \
                                     tries, __func__, ret);\
                                 break;\
                             }\
@@ -617,6 +617,8 @@ expublic int atmi_xa_open_entry(void)
     {
         NDRX_LOG(log_warn, "RECON: Marking resource connection as OK");
         G_atmi_tls->G_atmi_xa_curtx.is_xa_conn_error = EXFALSE;
+        /* mark that there was retart... */
+        G_atmi_tls->G_atmi_xa_curtx.was_xa_reconnected = EXTRUE;
     }
     
     NDRX_LOG(log_info, "XA interface open");
@@ -654,12 +656,12 @@ expublic int atmi_xa_close_entry(int for_retry)
     {
         G_atmi_tls->G_atmi_xa_curtx.is_xa_open = EXFALSE;
 	
-	if (G_atmi_tls->G_atmi_xa_curtx.is_xa_conn_error)
-	{
-        	NDRX_LOG(log_warn, "RECON: Resource connection was marked as ERROR. "
-					"Normal close, clearing flag");
-        	G_atmi_tls->G_atmi_xa_curtx.is_xa_conn_error = EXFALSE;
-	}
+        if (G_atmi_tls->G_atmi_xa_curtx.is_xa_conn_error)
+        {
+            NDRX_LOG(log_warn, "RECON: Resource connection was marked as ERROR. "
+                    "Normal close, clearing flag");
+            G_atmi_tls->G_atmi_xa_curtx.is_xa_conn_error = EXFALSE;
+        }
     }
     
     if (XA_OK!=(ret = G_atmi_env.xa_sw->xa_close_entry(G_atmi_env.xa_close_str, 
@@ -737,7 +739,9 @@ expublic int atmi_xa_start_entry(XID *xid, long flags, int silent_err)
     if (XA_OK!=(ret = G_atmi_env.xa_sw->xa_start_entry(xid, 
                                     G_atmi_env.xa_rmid, flags)))
     {
-        if ((flags & TMJOIN || flags & TMRESUME) && XAER_NOTA==ret)
+#define NEED_RETRY_COND ((flags & TMJOIN || flags & TMRESUME) && XAER_NOTA==ret)
+
+        if (NEED_RETRY_COND)
         {
             need_retry = EXFALSE;
         }
@@ -755,7 +759,7 @@ expublic int atmi_xa_start_entry(XID *xid, long flags, int silent_err)
         /* Core retry engine, no final checks please */
         GENERIC_RETRY_CORE(
             (G_atmi_env.xa_sw->xa_start_entry(xid, G_atmi_env.xa_rmid, flags))
-            , (need_retry && is_error_in_recon_list(G_atmi_env.xa_recon_retcodes, ret))
+            , (!(NEED_RETRY_COND) && is_error_in_recon_list(G_atmi_env.xa_recon_retcodes, ret))
             , (XA_OK!=ret)
             , EXTRUE);
 
@@ -2360,6 +2364,125 @@ expublic void ndrx_xa_btight(int val)
 expublic struct xa_switch_t* ndrx_xa_sw_get(void)
 {
     return G_atmi_env.xa_sw;
+}
+
+/**
+ * Run the RM ping
+ * @param flags bitwise flags of 0, TPEXT_RMPING_MODE2, TPEXT_RMPING_PREVRECON
+ * @return EXSUCCEED (ping OK), EXFAIL (ping failed, tperrno loaded), EXTRUE (did reconnect either now,
+ *  or now and/or before if TPEXT_RMPING_PREVRECON flag is set)
+ */
+expublic int ndrx_tpext_rmping(long flags)
+{
+    int ret=EXSUCCEED;
+    unsigned long tid = (unsigned long)ndrx_gettid();
+    int is_ping_ok;
+    int was_reconnect = G_atmi_tls->G_atmi_xa_curtx.was_xa_reconnected;
+    ndrx_stopwatch_t w;
+    int is_recover_mode = EXFALSE; /* use xa_start() + TMJOIN by default */
+
+    /* Do the ATMI init, if needed */
+    if (!G_atmi_tls->G_atmi_xa_curtx.ping_thread_is_init)
+    {
+        atmi_xa_new_xid(&G_atmi_tls->G_atmi_xa_curtx.ping_xid, tpgetnodeid(), 0);
+        G_atmi_tls->G_atmi_xa_curtx.ping_thread_is_init=EXTRUE;
+    }
+
+    /* we want to know that this ping did reconnect */
+    G_atmi_tls->G_atmi_xa_curtx.was_xa_reconnected = EXFALSE;
+
+    ndrx_stopwatch_reset(&w);
+
+    if (flags & TPEXT_RMPING_MODE2)
+    {
+        is_recover_mode = EXTRUE;
+    }
+    else if (G_atmi_env.xa_flags_sys & NDRX_XA_FLAG_SYS_NOJOIN)
+    {
+        NDRX_LOG(6, "`%s' was set in %s or RM does not support JOIN "
+            "- fallback to xa_recover() ping", NDRX_XA_FLAG_NOJOIN, CONF_NDRX_XA_FLAGS);
+        is_recover_mode = EXTRUE;
+    }
+
+    NDRX_LOG(log_debug, "RMID: %hd TID: %lu: Running ping - mode %s",
+            G_atmi_env.xa_rmid, tid, (is_recover_mode?"xa_recover()":"xa_start(TMJOIN)"));
+
+    if (is_recover_mode)
+    {
+        if (0 > (ret=atmi_xa_recover_entry(&G_atmi_tls->G_atmi_xa_curtx.ping_xid,
+            1, G_atmi_env.xa_rmid,
+            TMSTARTRSCAN|TMENDRSCAN)))
+        {
+            is_ping_ok = EXFALSE;
+        }
+        else
+        {
+            is_ping_ok = EXTRUE;
+        }
+    }
+    else
+    {
+        /* the response from RM must be XAER_NOTA */
+        if (EXSUCCEED==(ret=atmi_xa_start_entry(&G_atmi_tls->G_atmi_xa_curtx.ping_xid,
+                TMJOIN, EXTRUE)) || atmi_xa_get_reason()!=XAER_NOTA)
+        {
+            is_ping_ok = EXFALSE;
+        }
+        else
+        {
+            is_ping_ok = EXTRUE;
+        }
+    }
+
+    if (!is_ping_ok)
+    {
+        /* Ping error/ulog */
+        NDRX_LOG(log_error, "RMID: %hd TID: %lu ERROR ! DB PING FAILED: %s",
+                G_atmi_env.xa_rmid, tid, tpstrerror(tperrno));
+        userlog("RMID: %hd TID: %lu ERROR ! DB PING FAILED: %s",
+                G_atmi_env.xa_rmid, tid, tpstrerror(tperrno));
+    }
+    else
+    {
+        /* for tests needs higher debug level to reduce space */
+        NDRX_LOG(NDRX_SYSTEST_ENBLD?log_error:log_debug,
+            "RMID %hd TID: %lu: PING OK %d time: %ld ms",
+            G_atmi_env.xa_rmid, tid, ret, ndrx_stopwatch_get_delta(&w));
+    }
+
+out:
+
+    if (is_ping_ok)
+    {
+        if (G_atmi_tls->G_atmi_xa_curtx.was_xa_reconnected)
+        {
+            NDRX_LOG(log_warn, "Reconnect has been done during ping");
+            ret = EXTRUE;
+        }
+        else if ((flags & TPEXT_RMPING_PREVRECON) && was_reconnect)
+        {
+            NDRX_LOG(log_warn, "Reconnect did happend before last and current ping "
+                "and TPEXT_RMPING_PREVRECON flag is set");
+            ret = EXTRUE;
+        }
+        else
+        {
+            ret = EXSUCCEED;
+        }
+    }
+    else
+    {
+        ret= EXFAIL;
+    }
+
+    /* clear the reconnect state, so that we can detect that other did
+     * reconnect
+     */
+    G_atmi_tls->G_atmi_xa_curtx.was_xa_reconnected=EXFALSE;
+
+    NDRX_LOG(log_debug, "%s returns %d", __func__, ret);
+
+    return ret;
 }
 
 /* vim: set ts=4 sw=4 et smartindent: */

@@ -137,7 +137,7 @@ in UBBconfig:
 . app.<lmid_lowercase>.ini - per binary configuration file.
 
 
-==== Automatic configuration migration, by example
+=== Automatic configuration migration, by example
 
 In the following example prefix directory -P ./test_dir is used. This basically
 adds prefix to all paths found in the *ubb_config1*.

@@ -55,7 +55,6 @@ link_directories (${ENDUROX_BINARY_DIR}/libubf)
 ############################# Libs #############################################
 add_library (objtms OBJECT
                     tmsrv.c 
-                    xasrvutil.c 
                     xastates.c 
                     log.c 
                     local.c 

@@ -1,5 +1,5 @@
 TX_INFO(3)
-============
+==========
 :doctype: manpage
 
 

@@ -124,8 +124,6 @@ extern void tm_ping_db(void *ptr, int *p_finish_off);
 
 extern tmsrv_cfg_t G_tmsrv_cfg;
 
-extern void atmi_xa_new_xid(XID *xid);
-
 extern int tms_unlock_entry(atmi_xa_log_t *p_tl);
 extern int tms_log_exists_entry(char *tmxid);
 extern int tms_log_exists_file(char *tmxid);

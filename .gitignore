@@ -27,7 +27,6 @@ CMakeCache.txt
 *.sv*
 atmitest/test028_tmq/q.conf
 atmitest/test006_ulog/log
-*.png
 !exforward_forward.png
 !exforward_tpcall.png
 !rt-patching.png

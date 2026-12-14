@@ -38,7 +38,7 @@ project (ENDUROX)
 include(cmake/ex_osver.cmake)
 include(cmake/ex_comp.cmake)
 
-set(VERSION "8.0.12")
+set(VERSION "8.0.16")
 set(PROJ_NAME "Enduro/X")
 set(RELEASE "1")
 list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
@@ -160,10 +160,14 @@ if(CMAKE_OS_NAME STREQUAL "AIX")
     set(HAVE_STRLCPY "0")
     set(EX_HAVE_STRCAT_S "0")
 else()
-    CHECK_C_SOURCE_COMPILES("#include <string.h> \n int main() {char dest[1]; char src[1]; strlcpy(dest, src, 1);}" HAVE_STRLCPY)
-    CHECK_C_SOURCE_COMPILES("#include <string.h> \n int main() {char tmp[8]={0x0}; strcat_s(tmp, sizeof(tmp), \"abc\");}" EX_HAVE_STRCAT_S)
-    CHECK_C_SOURCE_COMPILES("#include <string.h> \n int main() {char *tmp; asprintf(&tmp, \"HELLO\");}" EX_HAVE_ASPRINTF)
-    CHECK_C_SOURCE_COMPILES("extern const char * __progname; int main() {return __progname[0];}" HAVE_PROGNAME)
+	if(CMAKE_OS_NAME STREQUAL "LINUX")
+		set(HAVE_STRLCPY "0")
+	else()
+		CHECK_C_SOURCE_COMPILES("#include <string.h> \n int main() {char dest[1]; char src[1]; strlcpy(dest, src, 1);}" HAVE_STRLCPY)
+	endif()
+        CHECK_C_SOURCE_COMPILES("#include <string.h> \n int main() {char tmp[8]={0x0}; strcat_s(tmp, sizeof(tmp), \"abc\");}" EX_HAVE_STRCAT_S)
+        CHECK_C_SOURCE_COMPILES("#include <string.h> \n int main() {char *tmp; asprintf(&tmp, \"HELLO\");}" EX_HAVE_ASPRINTF)
+        CHECK_C_SOURCE_COMPILES("extern const char * __progname; int main() {return __progname[0];}" HAVE_PROGNAME)
 endif()
 
 CHECK_C_SOURCE_COMPILES("#include <string.h> \n int main() {strnlen(\"ABC\", 1);}" HAVE_STRNLEN)
@@ -425,8 +429,12 @@ include(CPack)
 # put the name in the glimpse_index/.glimpse_exclude
 ################################################################################
 
-add_custom_target(index glimpseindex -n -H ./glimpse_index ${PROJECT_SOURCE_DIR}
-                    COMMAND ${CMAKE_COMMAND} -P ${PROJECT_SOURCE_DIR}/glimpse_index/glim.cmake)
+add_custom_target(index
+  COMMAND ${CMAKE_COMMAND} -E env LC_ALL=C LANG=C
+          glimpseindex -n -H ./glimpse_index ${PROJECT_SOURCE_DIR}
+  COMMAND ${CMAKE_COMMAND} -P ${PROJECT_SOURCE_DIR}/glimpse_index/glim.cmake
+)
+
 #this also shall generate the glimp command in the current project
 
 # vim: set ts=4 sw=4 et smartindent:

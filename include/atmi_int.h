@@ -961,7 +961,7 @@ extern NDRX_API int tpcallex (char *svc, char *idata, long ilen,
                 int user1, long user2, int user3, long user4);
 
 extern NDRX_API int tpacallex (char *svc, char *data, 
-        long len, long flags, char *extradata, int dest_node, int is_evpost,
+        long len, long flags, char *extradata, int dest_node, int ex_flags,
         int user1, long user2, int user3, long user4);
 /* event API implementation */
 extern NDRX_API long ndrx_tpunsubscribe(long subscription, long flags);
@@ -1051,6 +1051,7 @@ extern NDRX_API int ndrx_mbuf_prepare_incoming (char *rcv_data, long rcv_len, ch
 extern NDRX_API void ndrx_mbuf_Bnext_ptr_first(UBFH *p_ub, Bnext_state_t *state);
 extern NDRX_API long ndrx_tpsgislocked(int grpno, long flags, long *grp_flags);
 
+extern NDRX_API int ndrx_tpext_rmping(long flags);
 
 #ifdef	__cplusplus
 }

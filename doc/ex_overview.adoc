@@ -174,10 +174,7 @@ by Enduro/X:
  * Posix Queues
  * Posix Sharded Memory
 
-
-[dia, endurox_overview.dia, endurox_overview.png, x350]
--------------------------------
--------------------------------
+image:endurox_overview.png[]
 
 Enduro/X In cluster
 -------------------
@@ -192,18 +189,15 @@ of the machine pair.
 
 Cluster with central node:
 
-[dia, cluster_links_center.dia, cluster_links_center.png, x150]
--------------------------------
--------------------------------
+image:cluster_links_center.png[]
 
 Note that in case of central node, each node only sees center node (Node1), However centre node sees
 all other nodes.
 
 
 Cluster can consist with/out central node, for example this 5 node cluster could look like:
-[dia, cluster_links_nocentre.dia, cluster_links_nocentre.png, x150]
--------------------------------
--------------------------------
+
+image:cluster_links_nocentre.png[]
 
 In this case each node sees other each other node and it can create invocations of the services
 from that node.
@@ -211,9 +205,8 @@ from that node.
 Cluster also can consist of mixed node. i.e. when some nodes sees each other but some
 nodes sees only one or few other nodes. For example consider this 7 node cluster:
 
-[dia, cluster_links_mix.dia, cluster_links_mix.png, x150]
--------------------------------
--------------------------------
+image:cluster_links_mix.png[]
+
 In this case Node6 and Node7 sees only few other cluster nodes. Also in this case only 
 Node1 will see Node7 and Node2 will see Node6.
 
@@ -238,9 +231,7 @@ services from shared memory.
 
 Here is complete scheme how two nodes cooperate:
 
-[dia, cluster_detail.dia, cluster_detail.png, x450]
--------------------------------
--------------------------------
+image:cluster_detail.png[]
 
 As you see firstly when TCP connection is established, service lists are exchanged
 in points a. and b. (also nodes exchange clock diff so that each call duratation can be corrected between nodes).
@@ -290,10 +281,7 @@ Events are supported in clustered environment too. In this case the local node a
 broadcasts event to all other connected nodes. On other nodes 'tpbridge' process delivers this
 event to local 'tpevsrv' which posts the event locally only.
 
-[dia, event_processing.dia, event_processing.png, x450]
--------------------------------
--------------------------------
-
+image:event_processing.png[]
 
 Features of Enduro/X
 --------------------

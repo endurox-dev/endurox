@@ -233,6 +233,11 @@ struct atmi_xa_curtx
 {
     int is_xa_open;      /**< Is xa_open for current thread                 */
     int is_xa_conn_error; /**< Is connection failed?                        */
+    int was_xa_reconnected; /**< was there xa reconnect happended           */
+
+    int ping_thread_is_init;   /**< was there ping init                     */
+    XID ping_xid; /* ping XID used                                          */
+
     atmi_xa_tx_info_t *tx_tab; /**< transaction descriptors, table          */
     
     /* TODO: We should have hash list here with open transactions
@@ -444,6 +449,7 @@ extern NDRX_API void atmi_xa_print_knownrms(int dbglev, char *msg, char *tmknown
 extern NDRX_API int atmi_xa_read_tx_info(UBFH *p_ub, atmi_xa_tx_info_t *p_xai, int flags);
 extern NDRX_API XID* atmi_xa_get_branch_xid(atmi_xa_tx_info_t *p_xai, long btid);
 extern NDRX_API void atmi_xa_cpy_xai_to_call(tp_command_call_t *call, atmi_xa_tx_info_t *p_xai);
+extern NDRX_API void atmi_xa_new_xid(XID *xid, short node_id, short srv_id);
 
 /* CD registration with transaction: */
 extern NDRX_API int atmi_xa_cd_reg(atmi_xa_tx_cd_t **cds, int cd);

@@ -137,6 +137,7 @@ expublic int cmd_mqch(cmd_mapping_t *p_cmd_map, int argc, char **argv, int *p_ha
         NDRX_LOG(log_error,"Failed: %s", tpstrerror(tperrno));
         
         printf("Failed: %s\n", tpstrerror(tperrno));
+        EXFAIL_OUT(ret);
     }
     else
     {

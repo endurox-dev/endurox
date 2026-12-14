@@ -443,7 +443,7 @@ exprivate int check_server(char *qname)
     int     srv_id;
     char *buf = NULL;
     size_t buf_len;
-    srv_status_t *status = (srv_status_t *)buf;
+    srv_status_t *status;
     int ret=EXSUCCEED;
     
     NDRX_SYSBUF_MALLOC_OUT(buf, buf_len, ret);
@@ -695,13 +695,13 @@ exprivate int check_long_startup(void)
                 if (NDRXD_PM_STARTING==p_pm->state &&
                     (delta=p_pm->rspstwatch) > p_pm->conf->start_max)
                 {
-                    NDRX_LOG(log_error, "Startup too long - requesting "
+                    NDRX_LOG(log_error, "Startup too long (delta=%d) - requesting "
                             "kill pid=%d/bin=%s/srvid=%d",
-                             p_pm->pid, p_pm->binary_name, p_pm->srvid);
+                            delta,  p_pm->pid, p_pm->binary_name, p_pm->srvid);
                     /* Support #276 */
-                    userlog("Startup too long - requesting "
+                    userlog("Startup too long (delta=%d) - requesting "
                             "kill pid=%d/bin=%s/srvid=%d",
-                             p_pm->pid, p_pm->binary_name, p_pm->srvid);
+                             delta, p_pm->pid, p_pm->binary_name, p_pm->srvid);
                     p_pm->killreq=EXTRUE;
                 }
                 else if (NDRXD_PM_RUNNING_OK==p_pm->state && p_pm->conf->pingtime &&
@@ -723,8 +723,8 @@ exprivate int check_long_startup(void)
                 else if (NDRXD_PM_STOPPING==p_pm->state &&
                     (delta = p_pm->rspstwatch) > p_pm->conf->end_max)
                 {
-                    NDRX_LOG(log_error, "Server did not exit in time "
-                                                            "- requesting kill");
+                    NDRX_LOG(log_error, "Server did not exit in time (delta=%d) "
+                                                            "- requesting kill", delta);
                     p_pm->killreq=EXTRUE;
                 }
             }
@@ -1161,6 +1161,15 @@ exprivate int check_singlegrp(void)
     {
         if (grp2srvid[i]>0 && grp2srvid[i]==grp2srvid[i+1])
         {
+            p_shm = ndrx_sg_get(i+1);
+
+            if (NULL==p_shm)
+            {
+                NDRX_LOG(log_error, "Null shared memory for singleton "
+                    "groups (grpno: %d)", i);
+                EXFAIL_OUT(ret);
+       	    }
+
             NDRX_LOG(log_error, "Duplicate server id %d for "
                     "singleton process group %d -> unlocking",
                     grp2srvid[i], i+1);

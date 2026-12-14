@@ -83,6 +83,7 @@ set(MAN3_NAMES
         tpext_delperiodcb
         tpext_addb4pollcb
         tpext_delb4pollcb
+        tpext_rmping
         tpgetsrvid
         tpjsontoubf
         tpubftojson

@@ -327,7 +327,7 @@ expublic int tm_tpbegin(UBFH *p_ub)
         EXFAIL_OUT(ret);   
     }
     
-    atmi_xa_new_xid(&xid);
+    atmi_xa_new_xid(&xid, G_tmsrv_cfg.vnodeid, G_srv_id);
     
     xai.tmknownrms[0] = 0;
     

@@ -103,6 +103,7 @@ add_library (objatmi OBJECT
                 multibuf.c
                 ddr_atmi.c
                 txsinglegrp.c
+                xasrvutil.c
             )
 
 # shared libraries need PIC

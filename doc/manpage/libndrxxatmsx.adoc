@@ -1,5 +1,5 @@
 LIBNDRXXATMSX(8)
-==============
+================
 :doctype: manpage
 
 

@@ -656,11 +656,17 @@ Bug #798, Bug #738, Support #448, Bug #125, Bug #202, Bug #799, Bug #801, Suppor
 
 - Version 8.0.10 prepared on 10/08/2023 (stable) Bug #810, Bug #811, Bug #812, Feature #739
 
-- Version 8.0.12 prepared on 19/01/2024 (stable) Bug #822, Bug #824, Bug #827, Feature #839
+- Version 8.0.12 prepared on 19/01/2024 (stable) Bug #822, Bug #824, Bug #827, Feature #839, Support #879, Bug #888
 
 - Version 7.5.40 logged on 11/03/2024 (stable) Bug #827
 
-- Version 8.0.14 logged on 08/08/2025 (stable) Bug #901
+- Version 7.5.42 logged on 06/02/2025 (stable) Bug #888
+
+- Version 7.5.44 logged on 08/08/2025 (stable) Bug #901
+
+- Version 8.0.14 logged on 08/08/2025 (stable) Bug #901, Bug #917
+
+- Version 8.0.16 logged on 13/01/2026 (stable) Feature #919
 
 # Build configurations
 

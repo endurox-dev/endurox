@@ -30,7 +30,7 @@ distributions.
 ---------------------------------------------------------------------
 $ su - root
 # emerge sync
-# emerge -av indent asciidoc libxml2 cmake dia \
+# emerge -av indent asciidoc libxml2 cmake \
 	flex bison zlib openssl dev-vcs/git
 ---------------------------------------------------------------------
 
@@ -40,7 +40,7 @@ The same goes on Raspbian (Raspberry Pi OS)
 ---------------------------------------------------------------------
 $ sudo apt-get update
 $ sudo apt-get install indent asciidoc libxml2-dev \
-	cmake dia flex bison gcc g++ zlib1g-dev \
+	cmake flex bison gcc g++ zlib1g-dev \
 	libssl-dev libcrypto++-dev libxml2-dev git
 ---------------------------------------------------------------------
 
@@ -66,7 +66,7 @@ $ sudo systemctl start postgresql
 ---------------------------------------------------------------------
 $ sudo apt-get update
 $ sudo apt-get install indent asciidoc libxml2-dev \
-	cmake dia flex bison gcc g++ zlib1g-dev \
+	cmake flex bison gcc g++ zlib1g-dev \
 	libssl-dev libcrypto++9 libcrypto++-dev libxml2-dev git
 ---------------------------------------------------------------------
 
@@ -75,7 +75,7 @@ $ sudo apt-get install indent asciidoc libxml2-dev \
 ---------------------------------------------------------------------
 $ sudo apt-get update
 $ sudo apt-get install indent asciidoc libxml2-dev \
-    cmake dia flex bison gcc g++ zlib1g-dev \
+    cmake flex bison gcc g++ zlib1g-dev \
     libssl-dev libcrypto++-dev libxml2-dev libxml2-utils git
 ---------------------------------------------------------------------
 
@@ -96,26 +96,13 @@ $ sudo apt-get install gcc-multilib g++-multilib libicu-dev:i386 libxml32-dev:i3
 
 ==== System level dependencies - for Centos 6.x
 
-As some packages like `dia' does not exists in base Centos install,
-then few of them we will borrow from Fedora project via epel-release.
-Which should be installed in following way:
-Download the latest epel-release rpm from (e.g. epel-release-6-8.noarch.rpm or later)
-http://dl.fedoraproject.org/pub/epel/6/x86_64/
-Install epel-release rpm:
-
----------------------------------------------------------------------
-$ su - root
-# wget http://dl.fedoraproject.org/pub/epel/6/x86_64/epel-release-6-8.noarch.rpm
-# rpm -Uvh epel-release*rpm
----------------------------------------------------------------------
-
-Now install system dependencies  
+Install system dependencies  
 
 ---------------------------------------------------------------------
 # yum update
 # yum groupinstall 'Development Tools'
 # yum install git cmake asciidoc \
-	openssl openssl-devel dia libxml2-devel
+	openssl openssl-devel libxml2-devel
 # exit
 $
 ---------------------------------------------------------------------
@@ -149,17 +136,6 @@ for asciidoc.
 ---------------------------------------------------------------------
 # yum groupinstall 'Development Tools'
 # yum install git cmake asciidoc openssl openssl-devel redhat-lsb libxml2-devel
----------------------------------------------------------------------
-
-Centos 7 does not ship with `dia' package. Thus we will install
-Fodra Core package: dia-0.97.2-5.fc19.x86_64.rpm. Also we need to install
-additional deps to run dia.
-
----------------------------------------------------------------------
-# yum install -y cairo-gobject-devel gtk2 gtk2-devel gdk-pixbuf2-devel \
-		libglade2-devel libgnomeui.x86_64 wget libgnomeui
-# wget http://ftp.scientificlinux.org/linux/fedora/releases/19/Fedora/x86_64/os/Packages/d/dia-0.97.2-5.fc19.x86_64.rpm
-# rpm -i --nodeps dia-0.97.2-5.fc19.x86_64.rpm
 ---------------------------------------------------------------------
 
 Seems that RHEL/Centos/Oracle Linux 7 ship with old CMake package which generates
@@ -225,7 +201,7 @@ installation of packages:
 
 ---------------------------------------------------------------------
 # zypper install git-core cmake flex bison gcc libxml2 gcc-c++ \
-libxml2-devel asciidoc cmake dia rpm-build
+libxml2-devel asciidoc cmake rpm-build
 ---------------------------------------------------------------------
 
 PostgreSQL can be installed in following way:
@@ -249,18 +225,6 @@ $ su - root
 # yum install yum-utils
 # yum groupinstall 'Development Tools'
 # yum install git libarchive cmake asciidoc openssl openssl-devel redhat-lsb libxml2-devel
----------------------------------------------------------------------
-
-The "dia" package is not available on this system, thus
-it will be user from Fedora Core OS:
-
----------------------------------------------------------------------
-
-# wget https://www.mavimax.com/sites/default/files/libart_lgpl-2.3.21-20.fc29.x86_64.rpm
-# rpm -i libart_lgpl-2.3.21-20.fc29.x86_64.rpm
-# wget https://www.mavimax.com/sites/default/files/dia-0.97.3-10.fc29.x86_64.rpm
-# rpm -i --nodeps dia-0.97.3-10.fc29.x86_64.rpm
-
 ---------------------------------------------------------------------
 
 If running unit tests with PostgreSQL, then following additional package shall
@@ -299,18 +263,6 @@ $ su - root
 
 ---------------------------------------------------------------------
 
-The "dia" package is not available on this system, thus
-it will be user from Fedora Core OS:
-
----------------------------------------------------------------------
-
-# wget https://www.mavimax.com/sites/default/files/libart_lgpl-2.3.21-25.el9.x86_64.rpm
-# rpm -i libart_lgpl-2.3.21-25.el9.x86_64.rpm
-# wget https://www.mavimax.com/sites/default/files/dia-0.97.3-19.el9.x86_64.rpm
-# rpm -i dia-0.97.3-19.el9.x86_64.rpm
-
----------------------------------------------------------------------
-
 If running unit tests with PostgreSQL, then following additional package shall
 be installed. For ECPG "CodeReady Builder" shall be enabled.
 
@@ -332,28 +284,6 @@ EOF
 
 If ECPG precompiler for PostgreSQL is not available, the usage of it can
 be disabled by -DDISABLE_ECPG build flag.
-
-==== AsciiDoc Integration with Dia
-
-Also Enduro/X includes documentation in sources, thus additional config is needed
-so that `Dia` package can build illustrations needed for manuals.
-
----------------------------------------------------------------------
-$ sudo -s
-# mkdir /etc/asciidoc/filters/dia
-# cat << EOF > /etc/asciidoc/filters/dia/dia-filter.conf
-#
-# AsciiDoc Dia filter configuration file.
-#
-# Version: 0.1
-
-[blockdef-listing]
-dia-style=template="dia-block",subs=(),posattrs=("style","file","target","size"),filter='dia -t png -e "{outdir={indir}}/{imagesdir=}{imagesdir?/}{target}" "{outdir}/{file}" {size?-s {size}} > /dev/null'
-
-[dia-block]
-template::[image-blockmacro]
-EOF
----------------------------------------------------------------------
 
 === Getting the Source code
 

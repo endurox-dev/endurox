@@ -49,8 +49,6 @@
 #include <exnet.h>
 #include <ndrxdcmn.h>
 
-#include "tmsrv.h"
-#include "../libatmisrv/srv_int.h"
 #include <xa_cmn.h>
 #include <atmi_int.h>
 /*---------------------------Externs------------------------------------*/
@@ -65,15 +63,18 @@ exprivate MUTEX_LOCKDECL(M_xid_gen_lock); /* Thread locking for xid generation  
 /**
  * Generate new transaction id
  * @param xid
+ * @param node_id for tmsrv use G_tmsrv_cfg.vnodeid, for others (dummy) use tpgetnodeid()
+ * @param srv_id server id which generates this xid. For no servers or dummy xids, use 0
  */
-expublic void atmi_xa_new_xid(XID *xid)
+expublic void atmi_xa_new_xid(XID *xid, short node_id, short srv_id)
 {
     exuuid_t uuid_val;
     atmi_lib_env_t *atmi_env = ndrx_get_G_atmi_env();
     unsigned char rmid =  (unsigned char)atmi_env->xa_rmid;
-    short node_id = (short) htons(G_tmsrv_cfg.vnodeid);
-    short srv_id = (short) htons(G_srv_id);
-    
+
+    node_id = (short) htons(node_id);
+    srv_id = (short) htons(srv_id);
+   
     /* Do the locking, so that we get unique xids... */
     MUTEX_LOCK_V(M_xid_gen_lock);
    
@@ -81,7 +82,6 @@ expublic void atmi_xa_new_xid(XID *xid)
      * - cluster node_id
      * - endurox server_id
      */
-    
     xid->formatID = NDRX_XID_FORMAT_ID;
     
     /* Oracle JDBC driver requires max lenght xid otherwise it gives
@@ -100,7 +100,6 @@ expublic void atmi_xa_new_xid(XID *xid)
     /*Bug #228 - using incorrect rmid field was using short from env instead of rmid (uchar)*/
     NDRX_LOG(log_debug, "New xid, rmid=%d(%c), node_id=%hd, srv_id=%hd",
 		(int)rmid, rmid, node_id, srv_id);
-    
     
     memcpy(xid->data + NDRX_XID_TRID_LEN, (char *)&rmid, sizeof(unsigned char));
     /* Have an additional infos for transaction id... */

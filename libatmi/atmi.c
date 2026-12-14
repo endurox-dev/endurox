@@ -2339,4 +2339,47 @@ out:
     return ret;
 }
 
+/**
+ * Perform RM ping
+ * @param flags TPEXT_RMPING_PREVRECON or TPEXT_RMPING_MODE2
+ * @return EXSUCCED(ping ok), EXFAIL(func or ping fialed), EXTRUE (did reconnect, 
+ *  or prevously reconnect if TPEXT_RMPING_PREVRECON was set)
+ */
+expublic int tpext_rmping(long flags)
+{
+    int ret=EXSUCCEED;
+    int entry_status=EXSUCCEED;
+    API_ENTRY;
+
+    if (EXSUCCEED!=entry_status)
+    {
+        ret=EXFAIL;
+        goto out;
+    }
+
+    if (!G_atmi_tls->G_atmi_xa_curtx.is_xa_open)
+    {
+        NDRX_LOG(log_error, "tpext_rmping: - tpopen() was not called!");
+        ndrx_TPset_error_msg(TPEPROTO,  "tpext_rmping - tpopen() was not called!");
+        ret=EXFAIL;
+        goto out;
+    }
+
+    if (0!= (flags & ~(TPEXT_RMPING_PREVRECON|TPEXT_RMPING_MODE2))  )
+    {
+        NDRX_LOG(log_error, "tpext_rmping: invalid flags, "
+            "supported 0, TPEXT_RMPING_PREVRECON, TPEXT_RMPING_MODE2");
+        ndrx_TPset_error_msg(TPEINVAL,  "tpext_rmping: invalid flags, "
+            "supported 0, TPEXT_RMPING_PREVRECON, TPEXT_RMPING_MODE2");
+        ret=EXFAIL;
+        goto out;
+    }
+
+    ret=ndrx_tpext_rmping(flags);
+
+out:
+
+    return ret;
+}
+
 /* vim: set ts=4 sw=4 et smartindent: */

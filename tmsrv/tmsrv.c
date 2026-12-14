@@ -85,7 +85,6 @@ exprivate int M_init_ok = EXFALSE;
  */
 exprivate __thread ndrx_stopwatch_t M_ping_stopwatch;
 exprivate __thread int M_thread_first = EXTRUE;
-exprivate __thread XID M_ping_xid; /* run pings by this non existent xid */
 
 /* allow only one timeout check at the same time... */
 exprivate int volatile M_into_toutchk = EXFALSE;
@@ -119,9 +118,6 @@ expublic void tm_thread_init(void)
     }
 
     ndrx_stopwatch_reset(&M_ping_stopwatch);
-    
-    atmi_xa_new_xid(&M_ping_xid);
-    
 }
 
 /**
@@ -650,8 +646,7 @@ int tpsvrinit(int argc, char **argv)
     }
 
     /* we should open the XA  */
-    
-    NDRX_LOG(log_debug, "About to Open XA Entry!");
+    NDRX_LOG(log_debug, "About to verify XA resource");
     ret = atmi_xa_open_entry();
     if( XA_OK != ret )
     {
@@ -662,8 +657,11 @@ int tpsvrinit(int argc, char **argv)
     {
         NDRX_LOG(log_error, "xa_open ok");
         ret = EXSUCCEED;
+
+        /* close xa for main thread, not used further  */
+        atmi_xa_close_entry(EXFALSE);
     }
-                
+
     /* very generic version/only Resource ID known */
     
     snprintf(svcnm, sizeof(svcnm), NDRX_SVC_RM, G_atmi_env.xa_rmid);
@@ -750,8 +748,9 @@ void tpsvrdone(void)
         ndrx_thpool_wait(G_tmsrv_cfg.thpool);
         ndrx_thpool_destroy(G_tmsrv_cfg.thpool);
     }
-    atmi_xa_close_entry(EXFALSE);
-    
+
+    /* atmi_xa_close_entry(EXFALSE); */
+
 }
 
 /**
@@ -807,7 +806,7 @@ exprivate void tx_tout_check_th(void *ptr)
         if ((tspent = ndrx_stopwatch_get_delta_sec(&el->p_tl.ttimer)) > 
                 el->p_tl.txtout && XA_TX_STAGE_ACTIVE==el->p_tl.txstage)
         {
-            
+
             if (NULL!=(p_tl = tms_log_get_entry(el->p_tl.tmxid, 0, NULL)))
             {
                 if (XA_TX_STAGE_ACTIVE==p_tl->txstage)
@@ -873,7 +872,6 @@ expublic void tm_ping_db(void *ptr, int *p_finish_off)
 {
     int delta = ndrx_stopwatch_get_delta_sec(&M_ping_stopwatch);
     int ret;
-    unsigned long tid = (unsigned long)ndrx_gettid();
     int is_ping_ok;
     
     /* Do the ATMI init, if needed */
@@ -882,55 +880,20 @@ expublic void tm_ping_db(void *ptr, int *p_finish_off)
         tm_thread_init();
         M_thread_first = EXFALSE;
     }
-    
+
     if (delta >= G_tmsrv_cfg.ping_time)
     {
+        long flags=0;
         ndrx_stopwatch_reset(&M_ping_stopwatch);
-        NDRX_LOG(log_debug, "RMID: %hd TID: %lu: Running ping", 
-                G_atmi_env.xa_rmid, tid);
-        
-        if (G_tmsrv_cfg.ping_mode_jointran)
-        {
-            if (EXSUCCEED==(ret = atmi_xa_start_entry(&M_ping_xid, TMJOIN, EXTRUE)) || 
-                atmi_xa_get_reason()!=XAER_NOTA)
-            {
-                is_ping_ok = EXFALSE;
-            }
-            else
-            {
-                is_ping_ok = EXTRUE;
-            }
-        }
-        else
-        {
-            if (0>(ret = atmi_xa_recover_entry(&M_ping_xid, 1, G_atmi_env.xa_rmid, 
-                TMSTARTRSCAN|TMENDRSCAN)))
-            {
-                is_ping_ok = EXFALSE;
-            }
-            else
-            {
-                is_ping_ok = EXTRUE;
-            }
-        }
-        
-        if (!is_ping_ok)
-        {
-            /* Ping error/ulog */
-            NDRX_LOG(log_error, "RMID: %hd TID: %lu ERROR ! DB PING FAILED: %s", 
-                    G_atmi_env.xa_rmid, tid, tpstrerror(tperrno));
-            userlog("RMID: %hd TID: %lu ERROR ! DB PING FAILED: %s", 
-                    G_atmi_env.xa_rmid, tid, tpstrerror(tperrno));
-        }
-        else
-        {
-            /* for tests needs higher debug level to reduce space */
-            NDRX_LOG(NDRX_SYSTEST_ENBLD?log_error:log_debug,
-		"RMID %hd TID: %lu: PING OK %d", 
-                G_atmi_env.xa_rmid, tid, ret);
-        }
-    }
 
+        if (!G_tmsrv_cfg.ping_mode_jointran)
+        {
+            /* recover mode: */
+            flags|=TPEXT_RMPING_MODE2;
+        }
+        
+        tpext_rmping(flags);
+    }
 }
 
 /**

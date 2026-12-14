@@ -486,10 +486,7 @@ file at project root directory.
 
 == Enduro/X libraries
 
-The framework is composed by following internal libraries and it's dependencies:
-[dia, module_dependency.dia, module_dependency.png, x300]
--------------------------------
--------------------------------
+image:module_dependency.png[]
 
 Common configuration
 --------------------
@@ -581,9 +578,7 @@ application configuration. And this still is valid setup and keeps files separat
 - Layer 4: "cconfsrv". This is high level API, accessible by transaction protocol (TP)
 sub-system. See the cconfsrv(8) manpage. Internally is uses Layer 2 and 3 API.
 
-[dia, common_config.dia, common_config.png, x450]
--------------------------------
--------------------------------
+image:common_config.png[]
 
 == Common Debug logging API - TPLOG
 
@@ -813,9 +808,7 @@ void AUTHORIZE(TPSVCINFO *p_svc)
 Lest assume that for our transaction logfile is set to: 
 '/opt/app/logs/pan_based/5555550000000001_1475008709' then transaction could look like:
 
-[dia, reqlogging.dia, reqlogging.png, x300]
--------------------------------
--------------------------------
+image:reqlogging.png[]
 
 === Understanding the format of log file
 
@@ -905,9 +898,7 @@ architecture (even for ATMI server processes waiting on different set of queues)
 However, this this feature limits platform to be working on Linux, FreeBSD and AIX
 only.
 
-[dia, epoll_message_dispatch_mode.dia, epoll_message_dispatch_mode.png, x300]
--------------------------------
--------------------------------
+image:epoll_message_dispatch_mode.png[]
 
 Note there is a little overhead associated with IBM AIX, due to fact that Enduro/X
 uses string based queue identifiers, but System V queues are integers. Thus while
@@ -977,10 +968,7 @@ on the user FD (as main and even threads are async, and even thread might run
 faster than main thread). Thus user FD is enabled for polling only when main thread
 returns after the processing back to waiting for message.
 
-
-[dia, systemv_message_dispatch_mode.dia, systemv_message_dispatch_mode.png, x500]
--------------------------------
-------------------------------- 
+image:systemv_message_dispatch_mode.png[]
 
 === Poll mode
 
@@ -993,9 +981,7 @@ contains list of server IDs providing the service. In round robin mode the
 server id is selected, and caller sends the service to
 queue (e.g. 'dom1,svc,TESTSVC,102' where '102' is server id.).
 
-[dia, poll_message_dispatch_mode.dia, poll_message_dispatch_mode.png, x450]
--------------------------------
--------------------------------
+image:poll_message_dispatch_mode.png[]
 
 For other unix support, mq_notify() call for each open queue is installed, 
 by employing SIGUSR2. Signal handling is done in separate thread. The main 
@@ -1290,9 +1276,7 @@ See atmitest/test032_oapi/atmiclt32.c for more sample code.
 For programming languages that supports classes or objects, following class model
 will be used for Enduro/X bindings. 
 
-[dia, class_diagram.dia, class_diagram.png, x300]
--------------------------------
--------------------------------
+image:class_diagram.png[]
 
 This diagram is based on 'endurox-go' package, which uses structures and special
 functions that are binded to structure. Basically that is the same as classes.
@@ -2012,10 +1996,7 @@ the transport of the notification is performed by *tpbridge(8)* bridge process,
 but remote dispatching is performed by special XATMI server named *tpbrdcstsv(8)*.
 To overall notifications are processed in this way:
 
-
-[dia, tpnotify.dia, tpnotify.png, x450]
--------------------------------
--------------------------------
+image:tpnotify.png[]
 
 the picture contains:
 
